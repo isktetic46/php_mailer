@@ -1,0 +1,54 @@
+<?php
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+// Agar composer use kiya hai
+// require 'vendor/autoload.php';
+
+// Agar manually download kiya hai to ye include karo:
+require 'PHPMailer/Exception.php';
+require 'PHPMailer/PHPMailer.php';
+require 'PHPMailer/SMTP.php';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name    = htmlspecialchars($_POST['name']);
+    $email   = htmlspecialchars($_POST['email']);
+    $message = htmlspecialchars($_POST['message']);
+
+    $mail = new PHPMailer(true);
+
+    try {
+        // Server settings
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com';  // Gmail SMTP
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 'matricsmartdeveloper@gmail.com'; // Apna Gmail ID
+        $mail->Password   = 'jnwx iryo svfe prwa';   // Gmail App Password (normal password nahi chalega)
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
+
+        // Recipients
+        $mail->setFrom($email, $name);
+        $mail->addAddress('matricsmartdeveloper@gmail.com', 'Website Admin'); // Apna receiver email
+
+        // Content
+        $mail->isHTML(true);
+        $mail->Subject = "New Contact Form Message from $name";
+        $mail->Body    = "
+            <h3>You have received a new message from your website contact form</h3>
+            <p><strong>Name:</strong> $name</p>
+            <p><strong>Email:</strong> $email</p>
+            <p><strong>Message:</strong><br>$message</p>
+        ";
+
+        if ($mail->send()) {
+            header("Location: thankyou.html");
+            exit();
+        } else {
+            echo "Message could not be sent.";
+        }
+    } catch (Exception $e) {
+        echo "Mailer Error: {$mail->ErrorInfo}";
+    }
+}
+?>
